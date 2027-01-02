@@ -162,7 +162,7 @@
 (function(){
   const $ = (id) => document.getElementById(id);
   let csrf = null, user = null, providersSeen = null;
-  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   function toast(msg, bad){ const t=$("toast"); t.textContent=msg; t.style.display="block"; t.style.borderColor = bad ? "var(--bad)" : "var(--border)"; setTimeout(()=>{t.style.display="none"}, 5000); }
   async function api(method, path, body){
     const opts = {method, headers: {}};

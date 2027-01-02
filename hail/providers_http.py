@@ -40,7 +40,7 @@ class HTTPProvider:
 
     def __repr__(self) -> str:   # never expose the key
         return (f"HTTPProvider(name={self.name!r}, model_id={self.model_id!r}, "
-                f"key={'set' if self.api_key else 'missing'}")
+                f"key={'set' if self.api_key else 'missing'})")
 
     def complete(self, messages: list[dict]) -> str:
         if not self.api_key:
