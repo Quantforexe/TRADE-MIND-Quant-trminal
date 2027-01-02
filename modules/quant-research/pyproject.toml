@@ -1,0 +1,8 @@
+[project]
+name = "quant-research"
+version = "0.1.0"
+description = "Quant research module of TradeMind (Made by HAIL): market-structure detection, synthetic data, event studies, strategy validation"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
