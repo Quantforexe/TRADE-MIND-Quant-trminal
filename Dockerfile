@@ -5,7 +5,7 @@ FROM python:3.12-slim
 WORKDIR /app
 COPY pyproject.toml README.md ./
 COPY hail ./hail
-RUN pip install --no-cache-dir . && pip install --no-cache-dir "psycopg[binary]>=3.1"
+RUN pip install --no-cache-dir . && pip install --no-cache-dir "psycopg[binary]>=3.1" && python -m hail.vendor
 
 RUN useradd -m -u 10001 hail && mkdir -p /data && chown hail:hail /data
 USER hail

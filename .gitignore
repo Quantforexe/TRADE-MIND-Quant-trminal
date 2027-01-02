@@ -23,8 +23,13 @@ dist/
 venv/
 .DS_Store
 
+# ---- third-party browser assets are fetched and digest-pinned by `python -m hail.vendor` ----
+hail/web/vendor/*.js
+hail/web/vendor/*.json
+
 # ---- research outputs are regenerated locally, not versioned ----
-modules/quant-research/results/edge_study/
+modules/quant-research/results/edge_study/raw/
+modules/quant-research/results/edge_study/figures/
 modules/quant-research/results/events/
 modules/quant-research/results/figures/
 modules/quant-research/data/

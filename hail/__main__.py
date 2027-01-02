@@ -28,6 +28,15 @@ def main(argv: list[str] | None = None) -> int:
         print("refusing to bind 0.0.0.0 (public exposure) — set HAIL_ALLOW_PUBLIC=1 to override",
               file=sys.stderr)
         return 2
+    from .vendor import ensure_vendor, missing
+
+    if missing():
+        print(f"fetching {len(missing())} browser asset(s) (charts, map)...", file=sys.stderr)
+    ensure_vendor(logging.getLogger("hail.vendor"))
+    if missing():
+        print("warning: browser assets still missing " + ", ".join(missing()) +
+              "; charts and the world map will be unavailable until 'python -m hail.vendor' succeeds", file=sys.stderr)
+
     import uvicorn
 
     from .api.app import create_app
