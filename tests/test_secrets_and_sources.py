@@ -88,7 +88,7 @@ def test_initdb_creates_schema_and_redacts_password(tmp_path, monkeypatch, capsy
     monkeypatch.setenv("HAIL_ADMIN_PASSWORD", "pw-admin-1234")
     assert initdb_main() == 0
     out = capsys.readouterr().out
-    assert "tables present: 13" in out and "created now: 13" in out and "password configured" in out
+    assert "tables present: 14" in out and "created now: 14" in out and "password configured" in out
     assert initdb_main() == 0 and "created now: 0" in capsys.readouterr().out, "re-run adds nothing"
     assert redact("postgresql+psycopg://hail:password@ep-pooler.neon.tech/hail") == \
         "postgresql+psycopg://hail:***@ep-pooler.neon.tech/hail"
