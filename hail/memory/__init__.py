@@ -1,0 +1,1 @@
+"""Shared organisational intelligence memory."""
