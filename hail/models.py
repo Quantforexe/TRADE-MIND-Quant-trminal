@@ -175,3 +175,19 @@ class CachedItem(Base):
     fetched_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     retain_until: Mapped[datetime] = mapped_column(DateTime)
     last_error: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+
+
+class ResearchRun(Base):
+    """One executed research study (e.g. a synthetic-data backtest) with its parameters and results.
+
+    Rows are only created by actually running the engine; nothing here stores hypothetical results.
+    """
+    __tablename__ = "research_runs"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    created_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    kind: Mapped[str] = mapped_column(String(32), default="synthetic_backtest")
+    model_version: Mapped[str] = mapped_column(String(128))
+    parameters: Mapped[dict] = mapped_column(JSON, default=dict)
+    results: Mapped[dict] = mapped_column(JSON, default=dict)
+    duration_ms: Mapped[int] = mapped_column(Integer, default=0)

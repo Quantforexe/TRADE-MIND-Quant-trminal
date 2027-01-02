@@ -11,8 +11,8 @@ from .models import Document, ProjectGrant, User
 
 ROLE_SCOPES = {
     "admin": {"*"},
-    "researcher": {"memory:read", "memory:write", "market:read", "agents:run"},
-    "member": {"memory:read", "market:read", "agents:run"},
+    "researcher": {"memory:read", "memory:write", "market:read", "agents:run", "research:read", "research:run"},
+    "member": {"memory:read", "market:read", "agents:run", "research:read"},
 }
 
 
