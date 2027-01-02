@@ -1,0 +1,51 @@
+# TradeMind — Made by HAIL: self-hosted single-host deployment on a private LAN (cloud deployments use render.yaml).
+#
+#   cp .env.example .env            # edit: LAN IP, passwords, secret, cert paths
+#   deploy/create_internal_ca.sh ./tls hail.internal 192.168.1.10
+#   docker compose up -d --build
+#
+# The backend is published ONLY on HAIL_BIND_IP (a private address) with TLS.
+# PostgreSQL is not published at all. HAIL_ALLOW_PUBLIC=1 inside the container
+# only widens the bind inside the container's private network; the host-side
+# publication is restricted by the ports mapping below.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: hail
+      POSTGRES_PASSWORD: ${HAIL_DB_PASSWORD:?set HAIL_DB_PASSWORD}
+      POSTGRES_DB: hail
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [backend]
+    restart: unless-stopped
+
+  hail:
+    build: .
+    depends_on: [db]
+    environment:
+      HAIL_ENV: production
+      HAIL_HOST: 0.0.0.0
+      HAIL_ALLOW_PUBLIC: "1"
+      HAIL_PORT: "8080"
+      HAIL_DATABASE_URL: postgresql+psycopg://hail:${HAIL_DB_PASSWORD}@db:5432/hail
+      HAIL_SECRET_KEY: ${HAIL_SECRET_KEY:?set HAIL_SECRET_KEY}
+      HAIL_ADMIN_USERNAME: ${HAIL_ADMIN_USERNAME:-admin}
+      HAIL_ADMIN_PASSWORD: ${HAIL_ADMIN_PASSWORD:?set HAIL_ADMIN_PASSWORD}
+      HAIL_TLS_CERTFILE: /tls/hail.crt
+      HAIL_TLS_KEYFILE: /tls/hail.key
+      HAIL_AI_PROVIDERS: ${HAIL_AI_PROVIDERS:-}
+      HAIL_AI_KEY_1: ${HAIL_AI_KEY_1:-}
+      HAIL_AI_KEY_2: ${HAIL_AI_KEY_2:-}
+    volumes:
+      - hail-data:/data
+      - ./tls:/tls:ro
+    ports:
+      - "${HAIL_BIND_IP:?set HAIL_BIND_IP to the LAN address}:8443:8080"
+    networks: [backend]
+    restart: unless-stopped
+
+networks: [backend]
+volumes:
+  pgdata:
+  hail-data:

@@ -1,0 +1,28 @@
+[Unit]
+Description=TradeMind — Made by HAIL (self-hosted backend)
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=hail
+Group=hail
+WorkingDirectory=/opt/hail
+EnvironmentFile=/etc/hail/hail.env
+ExecStart=/opt/hail/.venv/bin/python -m hail
+Restart=always
+RestartSec=3
+
+# Hardening: the service needs its data directory and nothing else writable.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/hail
+ReadOnlyPaths=/etc/hail
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,31 @@
+# ---- secrets: never commit any .env* file except the placeholder template ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+tls/
+
+# ---- local data and caches ----
+hail-data/
+*.sqlite
+*.sqlite-journal
+*.duckdb
+*.wal
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.DS_Store
+
+# ---- research outputs are regenerated locally, not versioned ----
+modules/quant-research/results/edge_study/
+modules/quant-research/results/events/
+modules/quant-research/results/figures/
+modules/quant-research/data/
+modules/quant-research/**/__pycache__/

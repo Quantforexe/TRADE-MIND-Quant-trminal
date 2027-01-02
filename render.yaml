@@ -1,0 +1,54 @@
+# TradeMind — Made by HAIL  ·  Render Blueprint
+#
+# This is the single Render configuration for the project. Apply it with:
+#   Render dashboard -> New -> Blueprint -> select this repository (root directory: repo root)
+# or sync it to the existing "trademind" Web Service (Settings -> Blueprint).
+#
+# Secrets are NEVER stored here: `sync: false` asks for the value in the dashboard,
+# `generateValue: true` makes Render create a random secret once.
+
+services:
+  - type: web
+    name: trademind
+    runtime: python
+    plan: starter            # change to match the plan you chose when creating the service
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    preDeployCommand: python -m hail.initdb     # creates missing tables on Neon; seeds the admin; idempotent
+    startCommand: python -m hail
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.16"
+
+      # ---- application ----
+      - key: HAIL_ENV
+        value: production
+      - key: HAIL_HOST
+        value: 0.0.0.0                    # inside Render's container only; Render's proxy is the public edge
+      - key: HAIL_ALLOW_PUBLIC
+        value: "1"                        # explicit operator decision for the cloud topology
+      - key: HAIL_TLS_TERMINATED_UPSTREAM
+        value: "1"                       # Render terminates TLS; the app sets Secure cookies and trusts X-Forwarded-*
+      - key: HAIL_ADMIN_USERNAME
+        value: admin
+      - key: HAIL_DOCUMENTS_DIR
+        value: /tmp/trademind/documents   # ephemeral on Render (see docs/DEPLOYMENT.md)
+      - key: HAIL_ANALYTICS_DIR
+        value: /tmp/trademind/analytics
+      - key: HAIL_AI_PROVIDERS
+        value: primary|glm-5.4|https://api.z.ai/api/paas/v4/chat/completions|GLM_API_KEY;secondary|glm-5.3-flash|https://api.z.ai/api/paas/v4/chat/completions|GLM_API_KEY
+
+      # ---- secrets (entered in the dashboard, never in git) ----
+      - key: HAIL_DATABASE_URL
+        sync: false                       # postgresql+psycopg://user:password@host/db?sslmode=require  (Neon)
+      - key: HAIL_SECRET_KEY
+        generateValue: true               # Render generates a strong random secret once
+      - key: HAIL_ADMIN_PASSWORD
+        sync: false                       # initial administrator password (choose a long one)
+      - key: FRED_API_KEY
+        sync: false
+      - key: TWELVEDATA_API_KEY
+        sync: false
+      - key: GLM_API_KEY
+        sync: false
